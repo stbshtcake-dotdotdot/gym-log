@@ -1,19 +1,24 @@
 export function calcMonthlyProgress(logs, visits, yearMonth, goal = 8) {
   const days = new Set();
   for (const row of logs || []) {
-    if (String(row.date).startsWith(yearMonth)) days.add(row.date);
+    const d = String(row.date || '').slice(0, 10);
+    if (d.startsWith(yearMonth)) days.add(d);
   }
   for (const row of visits || []) {
-    if (String(row.date).startsWith(yearMonth)) days.add(row.date);
+    const d = String(row.date || '').slice(0, 10);
+    if (d.startsWith(yearMonth)) days.add(d);
   }
   const count = days.size;
-  const remaining = Math.max(0, goal - count);
-  const percent = goal > 0 ? Math.min(100, Math.round((count / goal) * 100)) : 100;
-  return { count, goal, remaining, percent, dates: Array.from(days).sort() };
+  const safeGoal = Number(goal || 8);
+  const remaining = Math.max(0, safeGoal - count);
+  const percent = safeGoal > 0 ? Math.min(100, Math.round((count / safeGoal) * 100)) : 100;
+  return { count, goal: safeGoal, remaining, percent, dates: Array.from(days).sort() };
 }
 
 export function calcTotalDays(logs, offsetDays = 0) {
-  const uniqueDates = new Set((logs || []).map((r) => r.date).filter(Boolean));
+  const uniqueDates = new Set(
+    (logs || []).map((r) => String(r.date || '').slice(0, 10)).filter(Boolean)
+  );
   return Number(offsetDays || 0) + uniqueDates.size;
 }
 
@@ -23,7 +28,7 @@ export function recommendNextPattern(routines, logs) {
 
   const sortedLogs = [...(logs || [])]
     .filter((l) => l.pattern_id && patternIds.includes(l.pattern_id))
-    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
   if (sortedLogs.length === 0) return patternIds[0];
 
@@ -36,7 +41,10 @@ export function getLatestExerciseSession(logs, exerciseName) {
   const matched = (logs || []).filter((l) => l.exercise === exerciseName);
   if (matched.length === 0) return null;
 
-  const latestDate = matched.reduce((max, cur) => (cur.date > max ? cur.date : max), matched[0].date);
+  const latestDate = matched.reduce(
+    (max, cur) => (String(cur.date || '') > String(max || '') ? cur.date : max),
+    matched[0].date
+  );
   const sets = matched
     .filter((l) => l.date === latestDate)
     .sort((a, b) => Number(a.set_no) - Number(b.set_no))
@@ -149,7 +157,8 @@ export function calcExerciseGrowth(logs, exerciseName, direction = 'UP') {
   const isAssistDown = String(direction).toUpperCase() === 'DOWN';
   const byDate = new Map();
   for (const row of matched) {
-    const d = String(row.date);
+    const d = String(row.date || '').slice(0, 10);
+    if (!d) continue;
     if (!byDate.has(d)) byDate.set(d, { date: d, volume: 0, peakWeight: isAssistDown ? Infinity : 0 });
     const entry = byDate.get(d);
     const w = Number(row.weight) || 0;
@@ -178,7 +187,7 @@ export function calcExerciseGrowth(logs, exerciseName, direction = 'UP') {
   const volumeGrowthPct = baseline.volume > 0
     ? Math.round((((isAssistDown ? baseline.volume - latest.volume : latest.volume - baseline.volume)) / baseline.volume) * 1000) / 10
     : null;
-  const maxWeightGrowthPct = baseline.peakWeight > 0
+  const maxWeightGrowthPct = baseline.peakWeight > 0 && Number.isFinite(baseline.peakWeight) && Number.isFinite(latest.peakWeight)
     ? Math.round((((isAssistDown ? baseline.peakWeight - latest.peakWeight : latest.peakWeight - baseline.peakWeight)) / baseline.peakWeight) * 1000) / 10
     : null;
 
