@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121214" />
+  <link rel="stylesheet" href="./style.css" />
+  <title>GYM LOG // 国府台</title>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <span class="brand-tag">ANYTIME KOKUBUNJI</span>
+      <h1 class="brand-title">GYM LOG</h1>
+    </div>
+    <div class="visit-actions">
+      <button id="btn-check-in" class="btn-ghost">入室</button>
+      <button id="btn-check-out" class="btn-ghost">退出</button>
+    </div>
+  </header>
+
+  <main id="app-main" class="container">
+    <!-- ホームタブ -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="card goal-card">
+        <div class="row-between">
+          <span class="label">今月の目標（月8回）</span>
+          <span id="goal-count" class="yellow-text bold-lg">0 / 8 回</span>
+        </div>
+        <div class="progress-track">
+          <div id="goal-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="row-between small-muted mt-8">
+          <span id="goal-remaining">あと8回</span>
+          <span id="total-days">累計 0 日</span>
+        </div>
+      </div>
+
+      <div class="card proposal-card">
+        <div class="row-between">
+          <span class="badge-yellow">TODAY'S MISSION</span>
+          <span id="recommended-pattern-label" class="muted-sm"></span>
+        </div>
+        <p id="proposal-text" class="proposal-copy mt-8"></p>
+        <div id="pattern-buttons" class="pattern-grid mt-12"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="label">今月のカレンダー</span>
+          <span id="month-label" class="muted-sm"></span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid mt-12"></div>
+      </div>
+
+      <div id="today-session-container" class="mt-16"></div>
+    </section>
+
+    <!-- 成長率タブ -->
+    <section id="tab-growth" class="tab-panel">
+      <div class="card">
+        <span class="label">種目別 成長率（総負荷量 初回比）</span>
+        <p class="small-muted mt-4">停滞種目は次回「1セット目開拓」または「＋1回」を自動セットします。</p>
+      </div>
+      <div id="growth-list" class="stack mt-12"></div>
+    </section>
+
+    <!-- 設定タブ -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <span class="label">GAS Webアプリ接続設定</span>
+        <label class="field mt-12">
+          <span>Webアプリ URL</span>
+          <input id="cfg-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <label class="field mt-12">
+          <span>合言葉（API_TOKEN）</span>
+          <input id="cfg-token" type="password" placeholder="スクリプトプロパティの値" />
+        </label>
+        <button id="btn-save-cfg" class="btn-yellow full-width mt-16">設定を保存して同期</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="add-exercise-dialog" class="modal">
+    <form method="dialog" class="modal-box">
+      <h3>単発種目を追加</h3>
+      <select id="single-exercise-select" class="select-dark mt-12"></select>
+      <div class="row-gap mt-16">
+        <button type="button" id="btn-confirm-add-exercise" class="btn-yellow flex-1">追加</button>
+        <button value="cancel" class="btn-ghost flex-1">キャンセル</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="save-bar" class="save-bar hidden">
+    <button id="btn-open-single" class="btn-ghost">+ 単発追加</button>
+    <button id="btn-save-workout" class="btn-yellow flex-1">記録を保存</button>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-home">ホーム</button>
+    <button class="nav-btn" data-tab="tab-growth">成長率</button>
+    <button class="nav-btn" data-tab="tab-settings">設定</button>
+  </nav>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
