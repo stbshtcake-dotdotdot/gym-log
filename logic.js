@@ -185,4 +185,58 @@ export function calcExerciseGrowth(logs, exerciseName, direction = 'UP') {
   let stagnantStreak = 0;
   for (let i = sessions.length - 1; i >= 1; i--) {
     const noProgress = isAssistDown
-      ? sessions[i].volume
+      ? sessions[i].volume >= sessions[i - 1].volume
+      : sessions[i].volume <= sessions[i - 1].volume;
+    if (noProgress) {
+      stagnantStreak++;
+    } else {
+      break;
+    }
+  }
+
+  return {
+    hasHistory: true,
+    sessionsCount: sessions.length,
+    baseline,
+    latest,
+    volumeGrowthPct,
+    maxWeightGrowthPct,
+    stagnantStreak,
+    isPlateau: stagnantStreak >= 2,
+  };
+}
+
+export function buildPatternWorkout(patternId, routines, logs, master) {
+  const masterMap = new Map((master || []).map((m) => [m.exercise, m]));
+  const items = (routines || [])
+    .filter((r) => r.pattern_id === patternId)
+    .sort((a, b) => Number(a.order) - Number(b.order));
+
+  return items.map((item) => {
+    const latest = getLatestExerciseSession(logs, item.exercise);
+    const masterItem = masterMap.get(item.exercise) || null;
+    const growth = calcExerciseGrowth(logs, item.exercise, masterItem?.direction || 'UP');
+    const suggestion = evaluateProgression(latest, masterItem, growth.isPlateau);
+    const defaultSets = Number(item.default_sets || 3);
+
+    const sets = suggestion.prefillSets
+      ? suggestion.prefillSets
+      : Array.from({ length: defaultSets }, (_, idx) => ({
+          set_no: idx + 1,
+          weight: 0,
+          reps: Number(masterItem?.min_reps || 10),
+          is_limit: false,
+          done: false,
+        }));
+
+    return {
+      exercise: item.exercise,
+      part: masterItem?.part || '',
+      priority: masterItem?.priority || 'SUB',
+      stepKg: Number(masterItem?.step_kg || 4.5),
+      lastDate: latest?.date || null,
+      suggestion,
+      sets,
+    };
+  });
+}
